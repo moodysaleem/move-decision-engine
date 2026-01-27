@@ -5,8 +5,8 @@ export async function onRequestPost(context) {
     const familySize = Number(body.familySize || 1);
     const profession = String(body.profession || "other");
     const budget = String(body.budget || "mid");
-    const language = String(body.language || "english");
     const goal = String(body.goal || "safety");
+    const languages = Array.isArray(body.languages) ? body.languages : [];
 
     const countries = [
       { country: "Canada", score: 50, reasons: [], warning: "" },
@@ -43,17 +43,34 @@ export async function onRequestPost(context) {
       add(countries, "Canada", 8, "More flexibility to handle housing and settlement costs.");
     }
 
-    if (language === "english") {
-      add(countries, "Canada", 10, "English is the main working language in most regions.");
-      add(countries, "Sweden", 5, "Many workplaces operate in English, but Swedish helps long-term.");
-      add(countries, "Germany", 3, "English works in some jobs; German helps a lot.");
-    } else if (language === "german") {
-      add(countries, "Germany", 12, "German gives a strong advantage for jobs and bureaucracy.");
-    } else if (language === "swedish") {
-      add(countries, "Sweden", 12, "Swedish gives a strong advantage for jobs and integration.");
-    } else if (language === "multi") {
-      add(countries, "Germany", 4, "Language adaptability helps in Europe.");
-      add(countries, "Sweden", 4, "Language adaptability helps long-term.");
+    const lvlPoints = (lvl) => {
+      if (lvl === "advanced") return 10;
+      if (lvl === "intermediate") return 6;
+      return 2;
+    };
+
+    for (const l of languages) {
+      const code = String(l.code || "").toLowerCase();
+      const level = String(l.level || "basic").toLowerCase();
+      const pts = lvlPoints(level);
+
+      if (code === "en") {
+        add(countries, "Canada", Math.min(10, pts), "English comfort improves job and daily-life options.");
+        add(countries, "Sweden", Math.min(5, Math.round(pts / 2)), "English helps initially, but local language helps long-term.");
+        add(countries, "Germany", Math.min(4, Math.round(pts / 3)), "English can work in some jobs; German helps more.");
+      }
+
+      if (code === "de") {
+        add(countries, "Germany", Math.min(12, pts + 2), "German gives a strong advantage for jobs and bureaucracy.");
+      }
+
+      if (code === "sv") {
+        add(countries, "Sweden", Math.min(12, pts + 2), "Swedish gives a strong advantage for integration and jobs.");
+      }
+
+      if (code === "fr") {
+        add(countries, "Canada", Math.min(6, Math.round(pts / 2) + 2), "French can be an advantage in parts of Canada.");
+      }
     }
 
     if (goal === "income") {
@@ -77,19 +94,13 @@ export async function onRequestPost(context) {
       warn(countries, "Canada", "Education costs can be higher—double-check tuition and funding.");
     }
 
-    for (const c of countries) {
-      c.score = Math.max(0, Math.min(100, c.score));
-    }
-
+    for (const c of countries) c.score = Math.max(0, Math.min(100, c.score));
     countries.sort((a, b) => b.score - a.score);
 
     const gap = countries[0].score - countries[1].score;
     const confidence = gap >= 12 ? "High" : gap >= 6 ? "Medium" : "Low";
 
-    return json({
-      ranked: countries,
-      confidence
-    });
+    return json({ ranked: countries, confidence });
 
   } catch (e) {
     return json({ error: "bad_request" }, 400);
