@@ -1,30 +1,36 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr" data-lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Move Decision Engine 2026</title>
 
-  <!-- Tailwind CDN (fast MVP). You can replace later with a build step. -->
   <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body class="bg-slate-50 text-slate-900">
   <main class="max-w-3xl mx-auto p-4 sm:p-8">
-    <header class="mb-6">
-      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">
-        Canada vs Germany vs Sweden
-      </h1>
-      <p class="mt-2 text-slate-600">
-        2-minute test. No login. Get a ranked recommendation based on your situation.
-      </p>
+    <header class="mb-6 flex items-start justify-between gap-4">
+      <div>
+        <h1 id="title" class="text-3xl sm:text-4xl font-bold tracking-tight">Canada vs Germany vs Sweden</h1>
+        <p id="subtitle" class="mt-2 text-slate-600">2-minute test. No login. Get a ranked recommendation based on your situation.</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="langEn" class="btn-secondary active" type="button">EN</button>
+        <button id="langAr" class="btn-secondary" type="button">AR</button>
+      </div>
     </header>
 
     <section class="bg-white rounded-2xl shadow p-5 sm:p-6">
       <form id="quiz" class="space-y-6">
         <div>
-          <label class="block font-semibold mb-2">1) Family size</label>
+          <label id="q1" class="block font-semibold mb-2">1) Family size</label>
           <select name="familySize" class="w-full border rounded-xl p-3">
             <option value="1">Just me</option>
             <option value="2">2 people</option>
@@ -35,7 +41,7 @@
         </div>
 
         <div>
-          <label class="block font-semibold mb-2">2) Profession</label>
+          <label id="q2" class="block font-semibold mb-2">2) Profession</label>
           <select name="profession" class="w-full border rounded-xl p-3">
             <option value="it">IT / Tech</option>
             <option value="healthcare">Healthcare</option>
@@ -47,49 +53,112 @@
         </div>
 
         <div>
-          <label class="block font-semibold mb-2">3) Budget / savings (rough)</label>
-          <select name="budget" class="w-full border rounded-xl p-3">
-            <option value="low">Low</option>
-            <option value="mid" selected>Medium</option>
-            <option value="high">High</option>
-          </select>
-          <p class="text-sm text-slate-500 mt-2">
-            This affects cost-of-living and “landing runway”.
+          <label id="q3" class="block font-semibold mb-2">3) Budget / savings (rough)</label>
+          <div class="grid gap-3">
+            <label class="option-card">
+              <input type="radio" name="budget" value="low" class="mr-2" />
+              <span class="font-semibold" data-i18n="budget_low">Low</span>
+              <span class="text-slate-500"> — <span data-i18n="budget_low_range">under ~$5,000 USD</span></span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="budget" value="mid" class="mr-2" checked />
+              <span class="font-semibold" data-i18n="budget_mid">Medium</span>
+              <span class="text-slate-500"> — <span data-i18n="budget_mid_range">~$5,000–$20,000 USD</span></span>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="budget" value="high" class="mr-2" />
+              <span class="font-semibold" data-i18n="budget_high">High</span>
+              <span class="text-slate-500"> — <span data-i18n="budget_high_range">over ~$20,000 USD</span></span>
+            </label>
+          </div>
+          <p id="budgetHelp" class="text-sm text-slate-500 mt-2">
+            This helps estimate your “landing runway” (rent, deposits, paperwork, emergencies).
           </p>
         </div>
 
         <div>
-          <label class="block font-semibold mb-2">4) Language comfort</label>
-          <select name="language" class="w-full border rounded-xl p-3">
-            <option value="english" selected>English</option>
-            <option value="german">German</option>
-            <option value="swedish">Swedish</option>
-            <option value="multi">I can adapt (multi-language)</option>
-          </select>
+          <label id="q4" class="block font-semibold mb-2">4) Languages you can use (and comfort)</label>
+
+          <div class="grid gap-3">
+            <div class="lang-row">
+              <label class="flex items-center gap-2">
+                <input type="checkbox" name="lang_en" />
+                <span data-i18n="lang_english">English</span>
+              </label>
+              <select name="lvl_en" class="border rounded-xl p-2">
+                <option value="basic" selected data-i18n="lvl_basic">Basic</option>
+                <option value="intermediate" data-i18n="lvl_intermediate">Intermediate</option>
+                <option value="advanced" data-i18n="lvl_advanced">Advanced</option>
+              </select>
+            </div>
+
+            <div class="lang-row">
+              <label class="flex items-center gap-2">
+                <input type="checkbox" name="lang_de" />
+                <span data-i18n="lang_german">German</span>
+              </label>
+              <select name="lvl_de" class="border rounded-xl p-2">
+                <option value="basic" selected data-i18n="lvl_basic">Basic</option>
+                <option value="intermediate" data-i18n="lvl_intermediate">Intermediate</option>
+                <option value="advanced" data-i18n="lvl_advanced">Advanced</option>
+              </select>
+            </div>
+
+            <div class="lang-row">
+              <label class="flex items-center gap-2">
+                <input type="checkbox" name="lang_sv" />
+                <span data-i18n="lang_swedish">Swedish</span>
+              </label>
+              <select name="lvl_sv" class="border rounded-xl p-2">
+                <option value="basic" selected data-i18n="lvl_basic">Basic</option>
+                <option value="intermediate" data-i18n="lvl_intermediate">Intermediate</option>
+                <option value="advanced" data-i18n="lvl_advanced">Advanced</option>
+              </select>
+            </div>
+
+            <div class="lang-row">
+              <label class="flex items-center gap-2">
+                <input type="checkbox" name="lang_fr" />
+                <span data-i18n="lang_french">French</span>
+              </label>
+              <select name="lvl_fr" class="border rounded-xl p-2">
+                <option value="basic" selected data-i18n="lvl_basic">Basic</option>
+                <option value="intermediate" data-i18n="lvl_intermediate">Intermediate</option>
+                <option value="advanced" data-i18n="lvl_advanced">Advanced</option>
+              </select>
+            </div>
+          </div>
+
+          <p id="langHelp" class="text-sm text-slate-500 mt-2">
+            Select all languages you can realistically use for work or daily life. Be honest — it helps your result.
+          </p>
         </div>
 
         <div>
-          <label class="block font-semibold mb-2">5) Main goal</label>
+          <label id="q5" class="block font-semibold mb-2">5) Main goal</label>
           <select name="goal" class="w-full border rounded-xl p-3">
-            <option value="income">Max income</option>
-            <option value="safety" selected>Safety & stability</option>
-            <option value="passport">Long-term residency / passport</option>
-            <option value="lifestyle">Lifestyle / work-life balance</option>
-            <option value="education">Study</option>
+            <option value="income" data-i18n="goal_income">Max income</option>
+            <option value="safety" selected data-i18n="goal_safety">Safety & stability</option>
+            <option value="passport" data-i18n="goal_passport">Long-term residency / passport</option>
+            <option value="lifestyle" data-i18n="goal_lifestyle">Lifestyle / work-life balance</option>
+            <option value="education" data-i18n="goal_education">Study</option>
           </select>
         </div>
 
-        <button id="submitBtn" type="submit"
-          class="w-full rounded-xl bg-slate-900 text-white font-semibold p-3 hover:opacity-95">
-          Get my result
+        <button id="submitBtn" type="submit" class="w-full rounded-xl bg-slate-900 text-white font-semibold p-3 hover:opacity-95">
+          <span data-i18n="cta">Get my result</span>
         </button>
+
+        <p id="reassure" class="text-sm text-slate-600">
+          <span data-i18n="reassure">If you’re feeling anxious about making the “wrong” choice — that’s normal. This tool is here to reduce stress and give you a clear starting point.</span>
+        </p>
       </form>
     </section>
 
     <section id="result" class="hidden mt-6 bg-white rounded-2xl shadow p-5 sm:p-6">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <h2 class="text-2xl font-bold">Your best match</h2>
+          <h2 class="text-2xl font-bold" data-i18n="result_title">Your best match</h2>
           <p id="resultSubtitle" class="text-slate-600 mt-1"></p>
         </div>
         <span id="confidenceBadge" class="text-sm px-3 py-1 rounded-full bg-slate-100 text-slate-700"></span>
@@ -98,39 +167,29 @@
       <div id="topPick" class="mt-5 p-4 rounded-2xl border"></div>
 
       <div class="mt-5">
-        <h3 class="font-bold text-lg">Runner-ups</h3>
+        <h3 class="font-bold text-lg" data-i18n="runnerups">Runner-ups</h3>
         <div id="runnerUps" class="mt-3 grid gap-3"></div>
       </div>
 
       <div class="mt-6">
-        <h3 class="font-bold text-lg">Next steps (monetizable)</h3>
-        <ul class="mt-3 space-y-2 text-slate-700">
-          <li>✈️ Flights: <a class="link" href="#" rel="nofollow">Search deals</a></li>
-          <li>🗣️ Language course: <a class="link" href="#" rel="nofollow">Best option</a></li>
-          <li>🏠 Housing: <a class="link" href="#" rel="nofollow">Compare rentals</a></li>
-          <li>📄 Paperwork help: <a class="link" href="#" rel="nofollow">Consultation</a></li>
-        </ul>
-        <p class="text-sm text-slate-500 mt-3">
-          Replace these links with your affiliate links later.
-        </p>
+        <h3 class="font-bold text-lg" data-i18n="nextsteps">Next steps (practical, calming)</h3>
+        <p class="text-slate-600 mt-1" data-i18n="nextsteps_desc">You don’t need to solve everything today. Pick one small step below and move forward.</p>
+        <div id="linksBox" class="mt-4 grid gap-3"></div>
+        <p class="text-sm text-slate-500 mt-3" data-i18n="links_note">Links are suggestions. Replace or add affiliate links later.</p>
       </div>
 
       <div class="mt-6 pt-5 border-t">
-        <h3 class="font-bold text-lg">Get a personalized checklist</h3>
-        <p class="text-slate-600 mt-1">Simple email capture (optional next step).</p>
+        <h3 class="font-bold text-lg" data-i18n="email_title">Get a personalized checklist</h3>
+        <p class="text-slate-600 mt-1" data-i18n="email_desc">Optional: leave your email and we’ll show a checklist idea you can follow. (MVP placeholder)</p>
         <div class="mt-3 flex gap-2">
           <input class="flex-1 border rounded-xl p-3" placeholder="Email (optional)" />
-          <button class="rounded-xl bg-slate-900 text-white font-semibold px-4 hover:opacity-95">
-            Send
-          </button>
+          <button class="rounded-xl bg-slate-900 text-white font-semibold px-4 hover:opacity-95" data-i18n="email_btn">Send</button>
         </div>
       </div>
     </section>
 
     <footer class="mt-10 text-sm text-slate-500">
-      <p>
-        Disclaimer: This tool is informational and not legal advice.
-      </p>
+      <p data-i18n="disclaimer">Disclaimer: This tool is informational and not legal advice. Always verify details with official sources.</p>
     </footer>
   </main>
 
