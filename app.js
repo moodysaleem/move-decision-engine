@@ -96,9 +96,10 @@ const I18N = {
   }
 };
 
-let currentLang = "en";
+let currentLang = localStorage.getItem("uiLang") || "en";
 
 function setLang(lang) {
+  localStorage.setItem("uiLang", lang);
   currentLang = lang;
   const html = document.documentElement;
   html.setAttribute("data-lang", lang);
@@ -317,7 +318,7 @@ form.addEventListener("submit", async (e) => {
     const goal = form.querySelector('[name="goal"]').value || "safety";
     const languages = collectLanguages(form);
 
-    const payload = { familySize, profession, budget, goal, languages };
+    const payload = { familySize, profession, budget, goal, languages, uiLang: currentLang };
 
     const res = await fetch("/api/score", {
       method: "POST",
